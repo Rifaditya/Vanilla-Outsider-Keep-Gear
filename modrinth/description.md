@@ -1,103 +1,74 @@
-<div align="center">
-
-![Vanilla Outsider: Keep Gear Banner](http://PLACEHOLDER_LINK_HERE)
-
-</div>
 <p align="center">
-    <a href="https://modrinth.com/mod/fabric-api"><img src="https://img.shields.io/badge/Requires-Fabric_API-blue?style=for-the-badge&logo=fabric" alt="Requires Fabric API"></a>
-    <a href="https://modrinth.com/mod/fabric-language-kotlin"><img src="https://img.shields.io/badge/Language-Kotlin-purple?style=for-the-badge&logo=kotlin" alt="Kotlin"></a>
-    <a href="https://modrinth.com/mod/cloth-config"><img src="https://img.shields.io/badge/Config-Cloth_Config-orange?style=for-the-badge" alt="Cloth Config"></a>
-    <img src="https://img.shields.io/badge/License-GPLv3-green?style=for-the-badge" alt="License">
+  <a href="https://modrinth.com/mod/fabric-api"><img src="https://img.shields.io/badge/Requires-Fabric_API-blue?style=for-the-badge&logo=fabric" alt="Requires Fabric API"></a>
+  <a href="https://modrinth.com/mod/dasik-library"><img src="https://img.shields.io/badge/Requires-Dasik_Library-purple?style=for-the-badge" alt="Requires Dasik Library"></a>
+  <img src="https://img.shields.io/badge/Minecraft-26.3-brightgreen?style=for-the-badge" alt="Minecraft 26.3">
+  <a href="https://rifaditya.github.io/DSRL/license.html"><img src="https://img.shields.io/badge/License-DSRL_v1.0-green?style=for-the-badge" alt="License DSRL v1.0"></a>
 </p>
 
-# ⚔️ A Balanced Interpretation of "Keep Inventory"
+# ⚔️ Vanilla Outsider: Keep Gear
 
-Do you hate losing your enchanted Netherite sword in lava, but feel like `/gamerule keepInventory true` removes all the challenge? **Vanilla Outsider: Keep Gear** offers the perfect middle ground.
-
-**The Rule is Simple:** If it has durability, you **keep it**. If it doesn't, you **drop it**.
+> **"A balanced middle ground between ruthless item loss and cheat-like keepInventory."**
 
 ---
 
-## ✨ Key Features
+### 💡 Why Keep Gear?
 
-### 🛡️ Durability-Based Logic
+Do you hate losing your hard-earned enchanted gear in lava, but feel that `/gamerule keepInventory true` strips all danger and achievement from the game?
 
-The mod automatically scans your inventory on death. No manual whitelists needed—it just works, even with modded items!
+**The core rule is simple:**
+> **If an item has durability, you keep it.**  
+> **If it doesn't, it drops on the ground.**
 
-* **Tag Support:** Now uses standard **Item Tags** (`#swords`, `#pickaxes`) for maximum compatibility with other mods (e.g. Katanas, Hammers).
-
-| Icon | Category | Action (Default) | Examples |
-| :---: | :--- | :--- | :--- |
-| 🛡️ | **Armor** | **KEPT** | Helmets, Chestplates, Leggings, Boots |
-| ⚔️ | **Weapons** | **KEPT** | Swords, Bows, Crossbows, Tridents, Mace |
-| ⚒️ | **Tools** | **KEPT** | Pickaxes, Axes, Shovels, Hoes, Shears, Fishing Rods |
-| 🛡️ | **Shields** | **KEPT** | All Shields |
-| 🕊️ | **Elytra** | **KEPT** | Elytra |
-| 💎 | **Resources** | **DROPPED** | Diamonds, Wood, Cobblestone, Mob Drops |
-| 🧪 | **Consumables** | **DROPPED** | Food, Potions, Stews |
-
-> [!NOTE]
-> **Mod Compatibility:** Since we check for the `durability` component, this automatically works for copper armor, emerald tools, or any other modded gear!
-
-### ⚖️ Death Penalties (Fair Play)
-
-Dying shouldn't be free. To balance the convenience of keeping your gear, you pay a price:
-
-* **Durability Cost:** All preserved items lose **1.2%** (configurable) of their max durability.
-* **Additive Math:** Penalties are added to existing damage. (`Current Damage + Penalty = New Damage`).
-* **Enchantment Weight:** Heavy magic comes with a cost. Each enchantment level adds **0.1%** (configurable) to the penalty.
-* **Container Support:** Keep **Backpacks, Shulkers, and Bundles**! Configure them to keep their contents safe or spill them on the ground.
-* **Echo Shard Utility:** Carrying an **Echo Shard** consumes it on death to **completely bypass** the durability penalty.
-* **XP Tax:** You keep **20%** (configurable) of your XP. The rest drops as orbs or is lost, depending on your settings.
-
-### 🔌 Intelligent Integrations
-
-We've built native compatibility with popular mods to ensure a seamless experience.
-
-* **Trinkets:** Optional integration! Works with official Trinkets and forks (Trinkets Canary). Toggle "Keep Trinkets" in the Integrations menu to preserve your equipped gear. Also respects Echo Shard protection!
-* **Backpacks:** Safely kept if they have durability.
-* **Mod Menu:** Full in-game configuration UI with granular category toggles.
+Your weapons, armor, tools, and elytra stay with you when you die. Your ores, building blocks, mob drops, and food drop at your death location for you to retrieve.
 
 ---
 
-## ⚙️ Configuration
+### ✨ Features Breakdown
 
-You can customize almost everything via **Mod Menu** or the config file.
+| Category | On Death (Default) | Examples |
+| :--- | :---: | :--- |
+| 🛡️ **Armor** | **KEPT** | Helmets, Chestplates, Leggings, Boots |
+| ⚔️ **Weapons** | **KEPT** | Swords, Bows, Crossbows, Tridents, Mace |
+| ⚒️ **Tools** | **KEPT** | Pickaxes, Axes, Shovels, Hoes, Shears, Fishing Rods |
+| 🛡️ **Shields** | **KEPT** | Shields (Vanilla & modded) |
+| 🕊️ **Elytra** | **KEPT** | Elytra |
+| 💎 **Resources** | **DROPPED** | Diamonds, Raw Ore, Logs, Cobblestone |
+| 🧪 **Consumables** | **DROPPED** | Food, Potions, Golden Apples |
 
-* **Category Toggles:** Don't want to keep Elytra? Want to keep Food? You can now toggle keeping for Armor, Weapons, Tools, Shields, Elytra, Consumables, and Resources independently.
-* **Whitelist/Blacklist:** Need even more precision? Use specific item IDs or tags (`#c:soulbound_items`) to override the category defaults.
-* **Dimension Control:** Disable the mod in specific dimensions (like The End) for an extra challenge.
-* **Void & PvP:** Choose whether to keep gear or drop everything when dying to the Void or other Players.
-
----
-
-## 📦 Installation
-
-1. Download **[Fabric Loader](https://fabricmc.net/)** for Minecraft 1.21.11.
-2. Install **[Fabric API](https://modrinth.com/mod/fabric-api)** and **[Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin)**.
-3. Install **[Cloth Config](https://modrinth.com/mod/cloth-config)** (Required for config screen).
-4. Install **[Mod Menu](https://modrinth.com/mod/modmenu)** (Recommended).
-5. Download `Vanilla-Outsider-Keep-Gear.jar` and place it in your `mods` folder.
+* **Native Tag Support**: Checks for the native `durability` component and Minecraft item tags (`#c:tools`, `#c:armors`), automatically supporting modded gear without manual setup.
+* **Storage Containers**: Shulker boxes, backpacks, and bundles can be configured to stay in your inventory or drop their contents.
 
 ---
 
-## 📜 Legal & Credits
+### ⚖️ Death Penalties & Fair Play
 
-| Role | Author |
-| :--- | :--- |
-| **Creator** | DasikIgaijin |
-| **Collection** | Vanilla Outsider |
-| **License** | GNU GPLv3 |
+To keep survival meaningful, keeping your gear comes with a configurable price:
 
-> [!IMPORTANT]
-> This mod is part of the **Vanilla Outsider** collection. You are free to use it in modpacks, videos, and servers.
+* **Durability Tax**: Preserved items lose a configurable percentage (default: **10%**) of their maximum durability upon respawn.
+* **Enchantment Weight**: Highly enchanted gear incurs an additional penalty (**+0.1%** per enchantment level) reflecting the strain on magical items.
+* **Echo Shard Insurance**: Carrying an **Echo Shard** consumes it on death to **completely negate** the durability penalty and preserve 100% of your XP!
+* **XP Retention**: You retain a configurable percentage (default: **20%**) of your experience points; the remainder drops as orbs.
 
 ---
 
-<div align="center">
+### 🎛️ In-Game Commands (`/keepgear`)
 
-**Made with ❤️ for the Minecraft community**
+Backed by Dasik Library's Universal Command Framework, server operators and singleplayer players can configure mechanics on the fly:
 
-*Part of the Vanilla Outsider Collection*
+* `/keepgear status` — View active preservation settings, penalty rates, and insurance status.
+* `/keepgear reload` — Reload configuration from disk without restarting the server.
+* `/keepgear get <parameter>` / `/keepgear set <parameter> <value>` — Inspect and toggle parameters with tab-completion.
 
-</div>
+---
+
+### ⚙️ Optional Client GUI
+
+* **Server-Safe**: Optional GUI dependencies run with zero server-side impact.
+
+---
+
+### 📜 Credits & License
+
+* **Developer**: Dasik (Rifaditya)
+* **Collection**: Vanilla Outsider
+* **License**: [Dasik Source-on-Request License (DSRL v1.0)](https://rifaditya.github.io/DSRL/)
