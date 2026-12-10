@@ -11,7 +11,7 @@ Use this file to populate the fields on the Modrinth project creation page.
 | **Summary** | A balanced death system: Keep gear with durability at a cost scaling with enchantments. Use Echo Shards to negate penalties and retain XP. |
 | **Description** | *Copy from `description.md`* |
 | **Categories** | `Adventure`, `Utility`, `Magic` |
-| **License** | `GNU GPLv3` |
+| **License** | `DSRL-1.0` |
 | **Source Link** | `https://github.com/Rifaditya/Vanilla-Outsider-Keep-Gear` |
 | **Issues Link** | `https://github.com/Rifaditya/Vanilla-Outsider-Keep-Gear/issues` |
 
