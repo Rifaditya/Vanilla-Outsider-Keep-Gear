@@ -1,4 +1,3 @@
-// Copyright (C) 2026 Dasik (Rifaditya) | GNU GPLv3
 package net.vanillaoutsider.keepgear;
 
 import net.vanillaoutsider.keepgear.config.KeepGearConfig;

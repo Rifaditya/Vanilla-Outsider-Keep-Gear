@@ -1,4 +1,3 @@
-// Copyright (C) 2026 Dasik (Rifaditya) | GNU GPLv3
 package net.vanillaoutsider.keepgear.command;
 
 import com.mojang.brigadier.CommandDispatcher;
@@ -10,6 +9,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.vanillaoutsider.keepgear.KeepGear;
 import net.vanillaoutsider.keepgear.config.ConfigManager;
 import net.vanillaoutsider.keepgear.config.KeepGearConfig;
+import net.vanillaoutsider.keepgear.registry.KeepGearGameRules;
 
 public final class KeepGearCommands {
     public static final String ROOT_LITERAL = "keepgear";
@@ -31,12 +31,14 @@ public final class KeepGearCommands {
             .withModName(MOD_NAME)
             .withBridge(bridge)
             .withStatusSupplier(level -> {
-                KeepGearConfig c = KeepGear.getConfig();
+                KeepGearConfig c = KeepGearGameRules.resolveEffectiveConfig(level, KeepGear.getConfig());
                 return List.of(
                     "Master Enabled: " + c.enabled,
                     "Gear Toggles: Armor=" + c.keepArmor + ", Weapons=" + c.keepWeapons + ", Tools=" + c.keepTools + ", Shields=" + c.keepShields + ", Elytra=" + c.keepElytra + ", Containers=" + c.keepContainers,
-                    "Durability Penalty: " + (c.penaltyEnabled ? (c.penaltyPercent + "%") : "Disabled"),
-                    "Echo Shard Insurance: " + (c.useEchoShard ? "Enabled" : "Disabled")
+                    "Extra Categories: Consumables=" + c.keepConsumables + ", Resources=" + c.keepResources + ", BindingCurse=" + c.keepBindingCurse,
+                    "Durability Penalty: " + (c.penaltyEnabled ? ((int) Math.round(c.penaltyPercent) + "%") : "Disabled") + " (EnchantmentWear=" + c.enchantmentPenaltyEnabled + ")",
+                    "Echo Shard Insurance: " + (c.useEchoShard ? "Enabled" : "Disabled"),
+                    "Experience Retention: " + (c.xpEnabled ? (c.xpPercent + "% (DropRemaining=" + c.xpDropRemaining + ")") : "Disabled")
                 );
             })
             .withReloadAction(server -> {
@@ -56,68 +58,54 @@ public final class KeepGearCommands {
         GameRuleCommandBridge bridge = new GameRuleCommandBridge();
         KeepGearConfig config = KeepGear.getConfig();
 
-        bridge.registerBoolean("enabled", null, config.enabled);
-        bridge.registerBoolean("keepArmor", null, config.keepArmor);
-        bridge.registerBoolean("keepWeapons", null, config.keepWeapons);
-        bridge.registerBoolean("keepTools", null, config.keepTools);
-        bridge.registerBoolean("keepShields", null, config.keepShields);
-        bridge.registerBoolean("keepElytra", null, config.keepElytra);
-        bridge.registerBoolean("keepContainers", null, config.keepContainers);
-        bridge.registerDouble("penaltyPercent", null, config.penaltyPercent, 0.0, 100.0);
-        bridge.registerBoolean("useEchoShard", null, config.useEchoShard);
-
-        bridge.setSaveCallback(server -> {
-            syncFromBridge(bridge);
-            ConfigManager.save();
-        });
+        bridge.registerBoolean("enabled", KeepGearGameRules.ENABLED, config.enabled);
+        bridge.registerBoolean("keepArmor", KeepGearGameRules.KEEP_ARMOR, config.keepArmor);
+        bridge.registerBoolean("keepWeapons", KeepGearGameRules.KEEP_WEAPONS, config.keepWeapons);
+        bridge.registerBoolean("keepTools", KeepGearGameRules.KEEP_TOOLS, config.keepTools);
+        bridge.registerBoolean("keepShields", KeepGearGameRules.KEEP_SHIELDS, config.keepShields);
+        bridge.registerBoolean("keepElytra", KeepGearGameRules.KEEP_ELYTRA, config.keepElytra);
+        bridge.registerBoolean("keepContainers", KeepGearGameRules.KEEP_CONTAINERS, config.keepContainers);
+        bridge.registerBoolean("keepConsumables", KeepGearGameRules.KEEP_CONSUMABLES, config.keepConsumables);
+        bridge.registerBoolean("keepResources", KeepGearGameRules.KEEP_RESOURCES, config.keepResources);
+        bridge.registerBoolean("penaltyEnabled", KeepGearGameRules.PENALTY_ENABLED, config.penaltyEnabled);
+        bridge.registerInteger("penaltyPercent", KeepGearGameRules.PENALTY_PERCENT, Math.clamp(Math.round(config.penaltyPercent), 0, 100), 0, 100);
+        bridge.registerBoolean("enchantmentPenaltyEnabled", KeepGearGameRules.ENCHANTMENT_PENALTY_ENABLED, config.enchantmentPenaltyEnabled);
+        bridge.registerBoolean("useEchoShard", KeepGearGameRules.USE_ECHO_SHARD, config.useEchoShard);
+        bridge.registerBoolean("keepBindingCurse", KeepGearGameRules.KEEP_BINDING_CURSE, config.keepBindingCurse);
+        bridge.registerBoolean("xpEnabled", KeepGearGameRules.XP_ENABLED, config.xpEnabled);
+        bridge.registerInteger("xpPercent", KeepGearGameRules.XP_PERCENT, Math.clamp(config.xpPercent, 0, 100), 0, 100);
+        bridge.registerBoolean("xpDropRemaining", KeepGearGameRules.XP_DROP_REMAINING, config.xpDropRemaining);
 
         return bridge;
-    }
-
-    public static void syncFromBridge(GameRuleCommandBridge bridge) {
-        if (bridge == null) return;
-        KeepGearConfig config = KeepGear.getConfig();
-
-        Object enabledVal = bridge.getRuleEntry("enabled") != null ? bridge.getRuleEntry("enabled").getCurrentValue() : null;
-        if (enabledVal instanceof Boolean b) config.enabled = b;
-
-        Object armorVal = bridge.getRuleEntry("keepArmor") != null ? bridge.getRuleEntry("keepArmor").getCurrentValue() : null;
-        if (armorVal instanceof Boolean b) config.keepArmor = b;
-
-        Object weaponsVal = bridge.getRuleEntry("keepWeapons") != null ? bridge.getRuleEntry("keepWeapons").getCurrentValue() : null;
-        if (weaponsVal instanceof Boolean b) config.keepWeapons = b;
-
-        Object toolsVal = bridge.getRuleEntry("keepTools") != null ? bridge.getRuleEntry("keepTools").getCurrentValue() : null;
-        if (toolsVal instanceof Boolean b) config.keepTools = b;
-
-        Object shieldsVal = bridge.getRuleEntry("keepShields") != null ? bridge.getRuleEntry("keepShields").getCurrentValue() : null;
-        if (shieldsVal instanceof Boolean b) config.keepShields = b;
-
-        Object elytraVal = bridge.getRuleEntry("keepElytra") != null ? bridge.getRuleEntry("keepElytra").getCurrentValue() : null;
-        if (elytraVal instanceof Boolean b) config.keepElytra = b;
-
-        Object containersVal = bridge.getRuleEntry("keepContainers") != null ? bridge.getRuleEntry("keepContainers").getCurrentValue() : null;
-        if (containersVal instanceof Boolean b) config.keepContainers = b;
-
-        Object penaltyVal = bridge.getRuleEntry("penaltyPercent") != null ? bridge.getRuleEntry("penaltyPercent").getCurrentValue() : null;
-        if (penaltyVal instanceof Number n) config.penaltyPercent = n.doubleValue();
-
-        Object echoVal = bridge.getRuleEntry("useEchoShard") != null ? bridge.getRuleEntry("useEchoShard").getCurrentValue() : null;
-        if (echoVal instanceof Boolean b) config.useEchoShard = b;
     }
 
     public static void syncToBridge(GameRuleCommandBridge bridge) {
         if (bridge == null) return;
         KeepGearConfig config = KeepGear.getConfig();
-        if (bridge.getRuleEntry("enabled") != null) bridge.getRuleEntry("enabled").setCurrentValue(config.enabled);
-        if (bridge.getRuleEntry("keepArmor") != null) bridge.getRuleEntry("keepArmor").setCurrentValue(config.keepArmor);
-        if (bridge.getRuleEntry("keepWeapons") != null) bridge.getRuleEntry("keepWeapons").setCurrentValue(config.keepWeapons);
-        if (bridge.getRuleEntry("keepTools") != null) bridge.getRuleEntry("keepTools").setCurrentValue(config.keepTools);
-        if (bridge.getRuleEntry("keepShields") != null) bridge.getRuleEntry("keepShields").setCurrentValue(config.keepShields);
-        if (bridge.getRuleEntry("keepElytra") != null) bridge.getRuleEntry("keepElytra").setCurrentValue(config.keepElytra);
-        if (bridge.getRuleEntry("keepContainers") != null) bridge.getRuleEntry("keepContainers").setCurrentValue(config.keepContainers);
-        if (bridge.getRuleEntry("penaltyPercent") != null) bridge.getRuleEntry("penaltyPercent").setCurrentValue(config.penaltyPercent);
-        if (bridge.getRuleEntry("useEchoShard") != null) bridge.getRuleEntry("useEchoShard").setCurrentValue(config.useEchoShard);
+        setEntryValue(bridge, "enabled", config.enabled);
+        setEntryValue(bridge, "keepArmor", config.keepArmor);
+        setEntryValue(bridge, "keepWeapons", config.keepWeapons);
+        setEntryValue(bridge, "keepTools", config.keepTools);
+        setEntryValue(bridge, "keepShields", config.keepShields);
+        setEntryValue(bridge, "keepElytra", config.keepElytra);
+        setEntryValue(bridge, "keepContainers", config.keepContainers);
+        setEntryValue(bridge, "keepConsumables", config.keepConsumables);
+        setEntryValue(bridge, "keepResources", config.keepResources);
+        setEntryValue(bridge, "penaltyEnabled", config.penaltyEnabled);
+        setEntryValue(bridge, "penaltyPercent", Math.clamp(Math.round(config.penaltyPercent), 0, 100));
+        setEntryValue(bridge, "enchantmentPenaltyEnabled", config.enchantmentPenaltyEnabled);
+        setEntryValue(bridge, "useEchoShard", config.useEchoShard);
+        setEntryValue(bridge, "keepBindingCurse", config.keepBindingCurse);
+        setEntryValue(bridge, "xpEnabled", config.xpEnabled);
+        setEntryValue(bridge, "xpPercent", Math.clamp(config.xpPercent, 0, 100));
+        setEntryValue(bridge, "xpDropRemaining", config.xpDropRemaining);
+    }
+
+    private static void setEntryValue(GameRuleCommandBridge bridge, String key, Object value) {
+        GameRuleCommandBridge.RuleEntry entry = bridge.getRuleEntry(key);
+        if (entry != null) {
+            entry.setCurrentValue(value);
+        }
     }
 
     public static GameRuleCommandBridge getBridge() {

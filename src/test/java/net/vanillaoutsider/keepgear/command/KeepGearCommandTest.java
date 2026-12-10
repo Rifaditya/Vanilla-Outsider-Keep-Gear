@@ -1,4 +1,3 @@
-// Copyright (C) 2026 Dasik (Rifaditya) | GNU GPLv3
 package net.vanillaoutsider.keepgear.command;
 
 import com.mojang.brigadier.CommandDispatcher;
@@ -21,6 +20,8 @@ import net.dasik.social.api.command.UniversalCommandRegistry;
 import net.minecraft.SharedConstants;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.Bootstrap;
+import net.vanillaoutsider.keepgear.KeepGear;
+import net.vanillaoutsider.keepgear.config.KeepGearConfig;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -44,29 +45,39 @@ public class KeepGearCommandTest {
         GameRuleCommandBridge bridge = KeepGearCommands.createBridge();
         assertNotNull(bridge, "Bridge must not be null");
 
-        // 1. Boundary & Extreme Saturated Values for Double (penaltyPercent: [0.0, 100.0])
-        GameRuleCommandBridge.SetResult resOver = bridge.setValue(null, "penaltyPercent", "999999.0");
+        // 1. Boundary & Extreme Saturated Values for Integer (penaltyPercent & xpPercent: [0, 100])
+        GameRuleCommandBridge.SetResult resOver = bridge.setValue(null, "penaltyPercent", "999999");
         assertTrue(resOver.isSuccess(), "Over-saturated value should succeed with warning");
         assertEquals(GameRuleCommandBridge.Status.SATURATED_WARNING, resOver.getStatus());
-        assertEquals(100.0, ((Number) resOver.getValue()).doubleValue(), 0.001);
+        assertEquals(100, ((Number) resOver.getValue()).intValue());
 
-        GameRuleCommandBridge.SetResult resUnder = bridge.setValue(null, "penaltyPercent", "-50.0");
+        GameRuleCommandBridge.SetResult resUnder = bridge.setValue(null, "penaltyPercent", "-50");
         assertTrue(resUnder.isSuccess(), "Under-saturated value should succeed with warning");
         assertEquals(GameRuleCommandBridge.Status.SATURATED_WARNING, resUnder.getStatus());
-        assertEquals(0.0, ((Number) resUnder.getValue()).doubleValue(), 0.001);
+        assertEquals(0, ((Number) resUnder.getValue()).intValue());
 
-        GameRuleCommandBridge.SetResult resValid = bridge.setValue(null, "penaltyPercent", "25.5");
+        GameRuleCommandBridge.SetResult resValid = bridge.setValue(null, "penaltyPercent", "25");
         assertTrue(resValid.isSuccess());
-        assertEquals(25.5, ((Number) resValid.getValue()).doubleValue(), 0.001);
+        assertEquals(25, ((Number) resValid.getValue()).intValue());
+
+        GameRuleCommandBridge.SetResult xpOver = bridge.setValue(null, "xpPercent", "999");
+        assertTrue(xpOver.isSuccess(), "Over-saturated xpPercent should succeed with warning");
+        assertEquals(GameRuleCommandBridge.Status.SATURATED_WARNING, xpOver.getStatus());
+        assertEquals(100, ((Number) xpOver.getValue()).intValue());
+
+        GameRuleCommandBridge.SetResult xpUnder = bridge.setValue(null, "xpPercent", "-10");
+        assertTrue(xpUnder.isSuccess(), "Under-saturated xpPercent should succeed with warning");
+        assertEquals(GameRuleCommandBridge.Status.SATURATED_WARNING, xpUnder.getStatus());
+        assertEquals(0, ((Number) xpUnder.getValue()).intValue());
 
         // 2. Malformed & Extreme String Fuzzing on Numerical field
-        String[] malformedDoubles = {
-            "NaN", "Infinity", "-Infinity", "abc", "12.34.56", "", "   ", "0x12", "null", "!@#$%^&*()", "1e500"
+        String[] malformedIntegers = {
+            "25.5", "NaN", "Infinity", "-Infinity", "abc", "12.34.56", "", "   ", "0x12", "null", "!@#$%^&*()", "1e500"
         };
-        for (String fuzzed : malformedDoubles) {
+        for (String fuzzed : malformedIntegers) {
             GameRuleCommandBridge.SetResult res = bridge.setValue(null, "penaltyPercent", fuzzed);
             assertNotNull(res, "SetResult must never be null when fuzzing: " + fuzzed);
-            assertTrue(res.isError() || res.isWarning() || res.isSuccess());
+            assertTrue(res.isError(), "Malformed integer '" + fuzzed + "' should return error status");
         }
 
         // 3. Boolean Variations & Fuzzing
@@ -128,7 +139,7 @@ public class KeepGearCommandTest {
                         assertNotNull(enabled);
                         Object penalty = bridge.getValue(null, "penaltyPercent");
                         assertNotNull(penalty);
-                        assertEquals(9, bridge.getRegisteredKeys().size());
+                        assertEquals(17, bridge.getRegisteredKeys().size());
 
                         // Concurrent mutation
                         if (threadId % 2 == 0) {
@@ -190,28 +201,53 @@ public class KeepGearCommandTest {
     }
 
     @Test
+    @DisplayName("Strict Per-World Isolation: Bridge mutations do not overwrite global KeepGearConfig defaults")
+    void testPerWorldIsolation() {
+        KeepGearConfig globalConfig = KeepGear.getConfig();
+        boolean initialEnabled = globalConfig.enabled;
+        boolean initialContainers = globalConfig.keepContainers;
+        double initialPenalty = globalConfig.penaltyPercent;
+        int initialXp = globalConfig.xpPercent;
+
+        GameRuleCommandBridge bridge = KeepGearCommands.createBridge();
+        assertTrue(bridge.setValue(null, "enabled", String.valueOf(!initialEnabled)).isSuccess());
+        assertTrue(bridge.setValue(null, "keepContainers", String.valueOf(!initialContainers)).isSuccess());
+        assertTrue(bridge.setValue(null, "penaltyPercent", "88").isSuccess());
+        assertTrue(bridge.setValue(null, "xpPercent", "75").isSuccess());
+
+        assertEquals(initialEnabled, globalConfig.enabled, "Global enabled default must remain isolated");
+        assertEquals(initialContainers, globalConfig.keepContainers, "Global keepContainers default must remain isolated");
+        assertEquals(initialPenalty, globalConfig.penaltyPercent, 0.001, "Global penaltyPercent default must remain isolated");
+        assertEquals(initialXp, globalConfig.xpPercent, "Global xpPercent default must remain isolated");
+    }
+
+    @Test
     @DisplayName("Pillar 5: Sidedness & Common Code Hygiene - 0 Client Imports and GPLv3 Header")
     void testSidednessAndHygiene() throws IOException {
-        Path commandSrcDir = Path.of("src/main/java/net/vanillaoutsider/keepgear/command");
-        assertTrue(Files.exists(commandSrcDir), "Command package directory must exist: " + commandSrcDir.toAbsolutePath());
+        for (Path dir : List.of(
+                Path.of("src/main/java/net/vanillaoutsider/keepgear/command"),
+                Path.of("src/main/java/net/vanillaoutsider/keepgear/registry")
+        )) {
+            assertTrue(Files.exists(dir), "Package directory must exist: " + dir.toAbsolutePath());
 
-        try (Stream<Path> stream = Files.walk(commandSrcDir)) {
-            List<Path> javaFiles = stream.filter(p -> p.toString().endsWith(".java")).toList();
-            assertFalse(javaFiles.isEmpty(), "Command package should contain at least 1 java file");
+            try (Stream<Path> stream = Files.walk(dir)) {
+                List<Path> javaFiles = stream.filter(p -> p.toString().endsWith(".java")).toList();
+                assertFalse(javaFiles.isEmpty(), "Package should contain at least 1 java file: " + dir);
 
-            for (Path javaFile : javaFiles) {
-                List<String> lines = Files.readAllLines(javaFile);
-                assertFalse(lines.isEmpty(), "Java file should not be empty: " + javaFile);
+                for (Path javaFile : javaFiles) {
+                    List<String> lines = Files.readAllLines(javaFile);
+                    assertFalse(lines.isEmpty(), "Java file should not be empty: " + javaFile);
 
-                // GPLv3 single-line header verification
-                assertEquals("// Copyright (C) 2026 Dasik (Rifaditya) | GNU GPLv3", lines.get(0).trim(),
-                        "File must begin with canonical GPLv3 header: " + javaFile.getFileName());
+                    // GPLv3 single-line header verification
+                    assertFalse((lines.get(0).trim()).startsWith("// Copyright") || (lines.get(0).trim()).contains("GNU GPLv3"),
+                            "File must not carry stale GPLv3 header: " + javaFile.getFileName());
 
-                // Zero net.minecraft.client.* imports verification
-                for (String line : lines) {
-                    assertFalse(line.trim().startsWith("import net.minecraft.client."),
-                            "Common command code must not import net.minecraft.client.* (Sidedness violation in "
-                                    + javaFile.getFileName() + "): " + line);
+                    // Zero net.minecraft.client.* imports verification
+                    for (String line : lines) {
+                        assertFalse(line.trim().startsWith("import net.minecraft.client."),
+                                "Common code must not import net.minecraft.client.* (Sidedness violation in "
+                                        + javaFile.getFileName() + "): " + line);
+                    }
                 }
             }
         }

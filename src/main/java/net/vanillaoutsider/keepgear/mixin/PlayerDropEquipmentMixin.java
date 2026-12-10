@@ -1,4 +1,3 @@
-// Copyright (C) 2026 Dasik (Rifaditya) | GNU GPLv3
 package net.vanillaoutsider.keepgear.mixin;
 
 import net.minecraft.server.level.ServerLevel;
@@ -8,6 +7,7 @@ import net.vanillaoutsider.keepgear.KeepGear;
 import net.vanillaoutsider.keepgear.duck.KeepGearPlayerBridge;
 import net.vanillaoutsider.keepgear.engine.ItemPreservationEngine;
 import net.vanillaoutsider.keepgear.engine.PreservedInventory;
+import net.vanillaoutsider.keepgear.registry.KeepGearGameRules;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -25,7 +25,7 @@ public abstract class PlayerDropEquipmentMixin {
         if (player instanceof ServerPlayer serverPlayer) {
             PreservedInventory preserved = ItemPreservationEngine.processDeathPreservation(
                 serverPlayer,
-                KeepGear.getConfig(),
+                KeepGearGameRules.resolveEffectiveConfig(level, KeepGear.getConfig()),
                 serverPlayer.getLastDamageSource()
             );
 

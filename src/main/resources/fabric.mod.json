@@ -12,7 +12,7 @@
         "sources": "https://github.com/Rifaditya/Vanilla-Outsider-Keep-Gear",
         "issues": "https://github.com/Rifaditya/Vanilla-Outsider-Keep-Gear/issues"
     },
-    "license": "GPL-3.0-or-later",
+    "license": "DSRL-1.0",
     "environment": "*",
     "icon": "assets/vanilla-outsider-keep-gear/icon.png",
     "entrypoints": {

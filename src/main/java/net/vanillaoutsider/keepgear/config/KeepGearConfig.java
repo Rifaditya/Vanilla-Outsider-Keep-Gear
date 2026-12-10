@@ -1,4 +1,3 @@
-// Copyright (C) 2026 Dasik (Rifaditya) | GNU GPLv3
 package net.vanillaoutsider.keepgear.config;
 
 import java.util.ArrayList;
@@ -76,4 +75,38 @@ public final class KeepGearConfig {
         "backpacks:backpack",
         "backpacks:backpack_tier_*"
     ));
+
+    public KeepGearConfig copy() {
+        KeepGearConfig copy = new KeepGearConfig();
+        copy.enabled = this.enabled;
+        copy.keepArmor = this.keepArmor;
+        copy.keepWeapons = this.keepWeapons;
+        copy.keepTools = this.keepTools;
+        copy.keepShields = this.keepShields;
+        copy.keepElytra = this.keepElytra;
+        copy.keepContainers = this.keepContainers;
+        copy.containerDropContents = this.containerDropContents;
+        copy.keepConsumables = this.keepConsumables;
+        copy.keepResources = this.keepResources;
+        copy.penaltyEnabled = this.penaltyEnabled;
+        copy.penaltyPercent = this.penaltyPercent;
+        copy.enchantmentPenaltyEnabled = this.enchantmentPenaltyEnabled;
+        copy.enchantmentPenaltyValue = this.enchantmentPenaltyValue;
+        copy.useEchoShard = this.useEchoShard;
+        copy.keepBindingCurse = this.keepBindingCurse;
+        copy.xpEnabled = this.xpEnabled;
+        copy.xpPercent = this.xpPercent;
+        copy.xpDropRemaining = this.xpDropRemaining;
+        copy.voidDeath = this.voidDeath;
+        copy.pvpDeath = this.pvpDeath;
+        copy.showMessage = this.showMessage;
+        copy.messageText = this.messageText;
+        copy.playSound = this.playSound;
+        copy.showParticles = this.showParticles;
+        copy.blacklist = this.blacklist != null ? new ArrayList<>(this.blacklist) : new ArrayList<>();
+        copy.whitelist = this.whitelist != null ? new ArrayList<>(this.whitelist) : new ArrayList<>();
+        copy.dimensionBlacklist = this.dimensionBlacklist != null ? new ArrayList<>(this.dimensionBlacklist) : new ArrayList<>();
+        copy.containerWhitelist = this.containerWhitelist != null ? new ArrayList<>(this.containerWhitelist) : new ArrayList<>();
+        return copy;
+    }
 }
